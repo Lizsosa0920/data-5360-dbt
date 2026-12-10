@@ -1,0 +1,120 @@
+version: 2
+
+models:
+  - name: stg_eco_customer
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+  - name: stg_eco_marketing_emails
+    columns:
+      - name: email_event_id
+        tests: [unique, not_null]
+      - name: event_type
+        tests: [not_null]
+  - name: stg_eco_order_line
+    columns:
+      - name: order_line_id
+        tests: [unique, not_null]
+  - name: stg_eco_orders
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+  - name: stg_eco_product
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+  - name: stg_eco_promotional_campaign
+    columns:
+      - name: campaign_id
+        tests: [unique, not_null]
+
+  - name: eco_dim_customer
+    columns:
+      - name: customer_key
+        tests: [unique, not_null]
+  - name: eco_dim_event_type
+    columns:
+      - name: event_type_key
+        tests: [unique, not_null]
+      - name: event_type_name
+        tests: [not_null]
+  - name: eco_dim_date
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+      - name: full_date
+        tests: [not_null]
+      - name: quarter
+        tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+  - name: eco_dim_product
+    columns:
+      - name: product_key
+        tests: [unique, not_null]
+  - name: eco_dim_promotional_campaign
+    columns:
+      - name: promotional_campaign_key
+        tests: [unique, not_null]
+  - name: eco_dim_email_campaign
+    columns:
+      - name: email_campaign_key
+        tests: [unique, not_null]
+
+  - name: eco_fact_sales
+    columns:
+      - name: order_line_id
+        tests: [unique, not_null]
+      - name: customer_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('eco_dim_customer')
+                field: customer_key
+      - name: date_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('eco_dim_date')
+                field: date_key
+      - name: product_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('eco_dim_product')
+                field: product_key
+      - name: promotional_campaign_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('eco_dim_promotional_campaign')
+                field: promotional_campaign_key
+  - name: eco_fact_email_events
+    columns:
+      - name: email_event_id
+        tests: [unique, not_null]
+      - name: customer_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('eco_dim_customer')
+                field: customer_key
+      - name: date_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('eco_dim_date')
+                field: date_key
+      - name: email_campaign_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('eco_dim_email_campaign')
+                field: email_campaign_key
+      - name: event_type_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('eco_dim_event_type')
+                field: event_type_key
